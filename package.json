@@ -1,0 +1,79 @@
+{
+  "name": "puente",
+  "productName": "Puente",
+  "version": "1.5.1",
+  "description": "Escritorio remoto: un solo programa para controlar y ser controlado, más app Android.",
+  "main": "src/main.js",
+  "author": "JoaquinBeas",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/sync.js",
+    "sync": "node scripts/sync.js",
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
+    "check": "node --check src/main.js && node --check src/input.js && node --check src/preload.js && node --check src/renderer/app.js && node --check src/renderer/core.js && node --check src/renderer/config.js && node --check src/renderer/overlay.js && node --check mobile/www/app.js && node --check server/src/index.js"
+  },
+  "dependencies": {
+    "@nut-tree-fork/libnut-linux": "2.7.5",
+    "@nut-tree-fork/libnut-win32": "2.7.5"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.joaquinbeas.puente",
+    "productName": "Puente",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json",
+      "server/src/index.js"
+    ],
+    "artifactName": "Puente-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "artifactName": "Puente-${version}-windows-setup.exe"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png"
+    },
+    "appImage": {
+      "artifactName": "Puente-${version}-linux.AppImage"
+    },
+    "publish": null,
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "compression": "maximum"
+  }
+}

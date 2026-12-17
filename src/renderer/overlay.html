@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';" />
+  <title>Puente: sesión activa</title>
+  <style>
+    :root { --ink: #ede9e3; --muted: #a9a59f; --bad: #ff6b6b; --a: #ff7a59; --b: #ffc46b;
+      --sans: ui-sans-serif, "Segoe UI Variable Display", "Segoe UI", system-ui, Roboto, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+    html, body { margin: 0; height: 100%; background: #0e1016; overflow: hidden; user-select: none; }
+    .pill {
+      box-sizing: border-box; height: 44px; padding: 0 6px 0 14px;
+      display: flex; align-items: center; gap: 10px;
+      background: #0e1016; border: 1px solid rgba(255, 196, 107, 0.35);
+      color: var(--ink); font: 13px/1 var(--sans);
+      -webkit-app-region: drag; cursor: move;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(100deg, var(--a), var(--b)); flex: none;
+      animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .who { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who b { font-weight: 600; }
+    .time { color: var(--muted); font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+    button {
+      -webkit-app-region: no-drag; cursor: pointer; border: 0; height: 30px; padding: 0 14px; border-radius: 15px;
+      background: var(--bad); color: #1a0d0d; font: 600 13px var(--sans);
+    }
+    button:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <div class="pill">
+    <span class="dot"></span>
+    <span class="who"><b id="who">Alguien</b> controla este equipo</span>
+    <span class="time" id="time">00:00</span>
+    <button id="end" title="Cortar la conexión">Terminar</button>
+  </div>
+  <script src="overlay.js"></script>
+</body>
+</html>

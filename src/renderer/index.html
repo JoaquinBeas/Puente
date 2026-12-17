@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self' https: http: ws: wss:;" />
+  <title>Puente</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="grain"></div>
+  </div>
+
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 24 C 9 8, 23 8, 29 24" fill="none" stroke="url(#gm)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="3" cy="24" r="2.6" fill="#ff7a59"/><circle cx="29" cy="24" r="2.6" fill="#ffc46b"/>
+        <defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc46b"/></linearGradient></defs>
+      </svg>
+      <span>puente</span>
+    </div>
+  </header>
+
+  <!-- Ajustes y botones de la ventana (siempre encima, también al ver otro equipo) -->
+  <div class="winctl" id="winctl">
+    <button class="icon-btn" id="settingsBtn" title="Ajustes" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
+    <button class="icon-btn" id="minBtn" title="Minimizar" aria-label="Minimizar">
+      <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+    </button>
+    <button class="icon-btn" id="maxBtn" title="Maximizar" aria-label="Maximizar">
+      <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>
+    <button class="icon-btn close" id="closeBtn" title="Cerrar" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>
+    </button>
+  </div>
+
+  <!-- Inicio -->
+  <main id="home" class="view active">
+    <section class="hero" aria-hidden="true">
+      <svg viewBox="0 0 320 120" class="arc">
+        <defs>
+          <linearGradient id="ga" x1="0" x2="1">
+            <stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc46b"/>
+          </linearGradient>
+        </defs>
+        <path class="arc-base" d="M30 100 C 90 10, 230 10, 290 100"/>
+        <path class="arc-flow" d="M30 100 C 90 10, 230 10, 290 100"/>
+        <circle class="node node-a" cx="30" cy="100" r="7"/>
+        <circle class="node node-b" cx="290" cy="100" r="7"/>
+      </svg>
+    </section>
+
+    <section class="card mine">
+      <div class="label-row">
+        <span class="label">Tu código</span>
+        <span class="status" id="status"><i></i><b>Conectando…</b></span>
+      </div>
+      <div class="code-row">
+        <button class="code" id="code" aria-label="Tu código">
+          <span class="group"><i>·</i><i>·</i><i>·</i></span>
+          <span class="group"><i>·</i><i>·</i><i>·</i></span>
+          <span class="group"><i>·</i><i>·</i><i>·</i></span>
+        </button>
+      </div>
+      <div class="code-actions">
+        <button class="regen" id="copyBtn" title="Copiar el código">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          <span>Copiar</span>
+        </button>
+        <button class="regen" id="regen" title="Generar un código nuevo">
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+          <span>Nuevo código</span>
+        </button>
+      </div>
+      <p class="hint" id="copyHint">Comparte este código para que otro equipo pueda verte. Siempre te preguntaremos antes.</p>
+    </section>
+
+    <div class="divider"><span>o</span></div>
+
+    <section class="card other">
+      <span class="label">Controlar otro equipo</span>
+      <form id="connectForm" class="connect" autocomplete="off">
+        <input id="remoteCode" placeholder="000 000 000" maxlength="11" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Código del otro equipo" />
+        <button type="submit" class="primary" id="connectBtn">
+          <span>Conectar</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <p class="error" id="connectError" role="alert"></p>
+    </section>
+
+    <footer class="foot">
+      <span>cifrado de extremo a extremo</span>
+    </footer>
+  </main>
+
+  <!-- Esperando aceptación -->
+  <main id="waiting" class="view">
+    <div class="pulse"><span></span><span></span><span></span></div>
+    <h2 id="waitingTitle">Llamando a 000 000 000</h2>
+    <p id="waitingText">Esperando a que el otro equipo acepte…</p>
+    <button class="ghost" id="cancelWait">Cancelar</button>
+  </main>
+
+  <!-- Viendo otro equipo -->
+  <main id="remote" class="view">
+    <div class="notice" id="relayNotice" role="status" hidden>
+      <b>Conectado por el plan B</b>
+      <span>No se pudo abrir un camino directo entre las dos redes (router, firewall o datos móviles), así que la imagen pasa por el servidor. Irá algo más lento: 30 imágenes por segundo y un poco más de retraso.</span>
+      <button id="relayNoticeClose" aria-label="Cerrar aviso">Entendido</button>
+    </div>
+    <div class="stage" id="stage">
+      <video id="remoteVideo" autoplay playsinline muted></video>
+    </div>
+    <div class="toolbar" id="toolbar">
+      <span class="tb-dot"></span>
+      <span class="tb-name" id="remoteName">Equipo</span>
+      <span class="tb-stats" id="tbStats"></span>
+      <span class="tb-sep"></span>
+      <button class="tb-btn" id="screenBtn" hidden>
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="10" rx="1.5"/><path d="M8 19h3M9.5 15v4M19 9h2v8h-6"/></svg>
+        <b>1/2</b>
+      </button>
+      <button class="tb-btn" id="qualityBtn" title="Cambiar entre fluidez y nitidez">Fluidez</button>
+      <button class="tb-btn icon" id="fullscreenBtn" title="Pantalla completa">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="tb-btn end" id="endRemote" title="Desconectar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- Este equipo está siendo controlado -->
+  <main id="controlled" class="view">
+    <div class="ring"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+    <h2><span id="controllerName">Alguien</span> está controlando este equipo</h2>
+    <p class="timer" id="sessionTimer">00:00</p>
+    <button class="danger" id="endControlled">Terminar sesión</button>
+  </main>
+
+  <!-- Solicitud entrante -->
+  <div class="modal" id="incoming" role="dialog" aria-modal="true" aria-labelledby="incomingTitle">
+    <div class="sheet">
+      <div class="sheet-icon" id="incomingIcon"></div>
+      <h3 id="incomingTitle">Equipo quiere controlar este equipo</h3>
+      <p>Podrá ver tu pantalla y usar el ratón y el teclado. Acepta sólo si confías en quien lo pide.</p>
+      <div class="countdown"><i id="countdownBar"></i></div>
+      <div class="sheet-actions">
+        <button class="ghost" id="rejectBtn">Rechazar</button>
+        <button class="primary" id="acceptBtn">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ajustes -->
+  <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet left">
+      <h3 id="settingsTitle">Servidor</h3>
+      <p class="small">Puente usa tu propio servidor (un Worker gratuito de Cloudflare) para que los equipos se encuentren. Los dos equipos deben tener el mismo servidor y la misma clave.</p>
+      <label class="field">
+        <span>Dirección del servidor</span>
+        <input id="setServer" placeholder="https://puente.tu-cuenta.workers.dev" spellcheck="false" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Clave de acceso</span>
+        <input id="setKey" type="password" placeholder="Vacía si tu servidor no tiene clave" spellcheck="false" autocomplete="off" />
+      </label>
+      <p class="small" id="serverCheck"></p>
+      <button class="linkbtn" id="openCreate">¿No tienes servidor? Créalo gratis en Cloudflare</button>
+      <div class="sheet-actions">
+        <button class="ghost" id="closeSettings">Cerrar</button>
+        <button class="primary" id="saveSettings">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crear el servidor en Cloudflare -->
+  <div class="modal" id="create" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+    <div class="sheet left" id="createForm">
+      <h3 id="createTitle">Crear tu servidor</h3>
+      <p class="small">Puente lo instala en tu cuenta gratuita de Cloudflare. Sólo hace falta una vez y no pide tarjeta.</p>
+      <ol class="steps">
+        <li>Entra en Cloudflare o <button class="linkbtn inline" id="cfSignup">crea una cuenta gratis</button>.</li>
+        <li><button class="linkbtn inline" id="cfTokens">Abre la página de tokens</button>, pulsa <b>Create Token</b> y elige la plantilla <b>Edit Cloudflare Workers</b>. En <i>Zone Resources</i> elige <i>All zones</i>.</li>
+        <li>Copia el token y pégalo aquí:</li>
+      </ol>
+      <label class="field">
+        <span>Token de Cloudflare</span>
+        <input id="cfToken" type="password" spellcheck="false" autocomplete="off" />
+      </label>
+      <label class="check"><input type="checkbox" id="cfUseKey" checked /> Proteger con clave (sólo tus equipos podrán usarlo)</label>
+      <p class="small">El token sólo se usa ahora para instalarlo; Puente no lo guarda.</p>
+      <p class="small" id="createStatus"></p>
+      <div class="sheet-actions">
+        <button class="ghost" id="closeCreate">Cancelar</button>
+        <button class="primary" id="doCreate">Crear servidor</button>
+      </div>
+    </div>
+    <div class="sheet left" id="createDone" hidden>
+      <h3>Servidor listo</h3>
+      <p class="small">Este equipo ya lo usa. En tus otros equipos (y en el móvil) abre <i>Ajustes</i> y pon estos datos:</p>
+      <label class="field"><span>Dirección del servidor</span><input id="doneUrl" readonly /></label>
+      <label class="field" id="doneKeyRow"><span>Clave de acceso</span><input id="doneKey" readonly /></label>
+      <p class="warn" id="doneKeyWarn">Guarda la clave ahora (por ejemplo, en tu gestor de contraseñas): no se volverá a mostrar y la necesitarás en cada equipo nuevo.</p>
+      <p class="small" id="doneNote"></p>
+      <div class="sheet-actions">
+        <button class="ghost" id="copyDone">Copiar datos</button>
+        <button class="primary" id="finishCreate">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

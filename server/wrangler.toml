@@ -1,0 +1,17 @@
+# Punto de encuentro de Puente en Cloudflare (plan gratuito).
+name = "puente"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+# El plan gratuito sólo admite Durable Objects con SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# Secretos opcionales para el relé TURN (se cargan desde GitHub Actions):
+#   TURN_KEY_ID, TURN_KEY_TOKEN

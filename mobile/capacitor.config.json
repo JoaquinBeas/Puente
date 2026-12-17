@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.joaquinbeas.puente",
+  "appName": "Puente",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

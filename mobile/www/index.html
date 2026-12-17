@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Puente" />
+  <title>Puente · Móvil</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="glow glow-a"></div><div class="glow glow-b"></div></div>
+
+  <!-- Inicio -->
+  <main id="home" class="view active">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 24 C 9 8, 23 8, 29 24" fill="none" stroke="url(#gm)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="3" cy="24" r="2.6" fill="#ff7a59"/><circle cx="29" cy="24" r="2.6" fill="#ffc46b"/>
+        <defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc46b"/></linearGradient></defs>
+      </svg>
+      <span>puente</span>
+      <button class="gear" id="settingsBtn" type="button" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+
+    <section class="intro">
+      <h1>Tu ordenador,<br /><em>en el bolsillo.</em></h1>
+      <p>Introduce el código que te comparte el equipo que quieres controlar.</p>
+    </section>
+
+    <form id="connectForm" class="connect" autocomplete="off">
+      <input id="remoteCode" placeholder="000 000 000" maxlength="11" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Código del ordenador" />
+      <button type="submit" class="primary" id="connectBtn">Conectar</button>
+      <p class="error" id="connectError" role="alert"></p>
+    </form>
+
+    <p class="version" style="margin-top:auto">Puente 1.5.1</p>
+  </main>
+
+  <!-- Esperando -->
+  <main id="waiting" class="view center">
+    <div class="pulse"><span></span><span></span><span></span></div>
+    <h2 id="waitingTitle">Llamando…</h2>
+    <p id="waitingText">Buscando el ordenador…</p>
+    <button class="ghost" id="cancelWait">Cancelar</button>
+  </main>
+
+  <!-- Control -->
+  <main id="remote" class="view">
+    <div class="notice" id="relayNotice" role="status" hidden>
+      <b>Conectado por el plan B</b>
+      <span>No se pudo abrir un camino directo entre las dos redes (router, firewall o datos móviles), así que la imagen pasa por el servidor. Irá algo más lento: 30 imágenes por segundo y un poco más de retraso.</span>
+      <button id="relayNoticeClose" aria-label="Cerrar aviso">Entendido</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="layer" id="layer"><video id="remoteVideo" autoplay playsinline muted></video></div>
+    </div>
+    <div class="ripple" id="ripple"></div>
+    <button class="close" id="endRemote" aria-label="Desconectar">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <button class="screens" id="screenBtn" aria-label="Cambiar de pantalla" hidden>
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="10" rx="1.5"/><path d="M8 19h3M9.5 15v4M19 9h2v8h-6"/></svg>
+      <b>1/2</b>
+    </button>
+    <button class="fab" id="kbBtn" aria-label="Mostrar teclado">
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+    </button>
+    <textarea id="kbInput" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-hidden="true"></textarea>
+  </main>
+
+  <!-- Ajustes -->
+  <div class="sheet-bg" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <h3 id="settingsTitle">Servidor</h3>
+      <p class="hint">Pon el mismo servidor y la misma clave que en el ordenador. ¿Aún no tienes servidor? Créalo desde Puente en el PC: <i>Ajustes → Créalo gratis en Cloudflare</i>.</p>
+      <label class="field"><span>Dirección del servidor</span>
+        <input id="setServer" placeholder="https://puente.tu-cuenta.workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" /></label>
+      <label class="field"><span>Clave de acceso</span>
+        <input id="setKey" type="password" placeholder="Vacía si tu servidor no tiene clave" autocapitalize="off" autocorrect="off" spellcheck="false" /></label>
+      <p class="hint" id="serverCheck"></p>
+      <div class="sheet-actions">
+        <button class="ghost" id="closeSettings" type="button">Cerrar</button>
+        <button class="primary" id="saveSettings" type="button">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
